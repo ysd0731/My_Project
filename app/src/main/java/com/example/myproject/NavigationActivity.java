@@ -64,36 +64,40 @@ public class NavigationActivity extends AppCompatActivity implements OnMapReadyC
     }
 
     private void searchDestination(String destinationName) {
-        Geocoder geocoder = new Geocoder(this, Locale.KOREA);
-        try {
-            List<Address> addresses = geocoder.getFromLocationName(destinationName, 1);
-            if (addresses != null && !addresses.isEmpty()) {
-                Address address = addresses.get(0);
-                LatLng destLatLng = new LatLng(address.getLatitude(), address.getLongitude());
+        new Thread(() -> {
+            Geocoder geocoder = new Geocoder(this, Locale.KOREA);
+            try {
+                List<Address> addresses = geocoder.getFromLocationName(destinationName, 1);
+                runOnUiThread(() -> {
+                    if (addresses != null && !addresses.isEmpty()) {
+                        Address address = addresses.get(0);
+                        LatLng destLatLng = new LatLng(address.getLatitude(), address.getLongitude());
 
-                mMap.clear(); // 기존 마커 및 경로 제거
-                mMap.addMarker(new MarkerOptions().position(destLatLng).title("목적지: " + destinationName));
-                
-                if (lastKnownLocation != null) {
-                    LatLng startLatLng = new LatLng(lastKnownLocation.getLatitude(), lastKnownLocation.getLongitude());
-                    mMap.addMarker(new MarkerOptions().position(startLatLng).title("내 위치"));
-                    
-                    // 경로 표시 (여기서는 직선으로 표시, 실제 경로는 Directions API 필요)
-                    mMap.addPolyline(new PolylineOptions()
-                            .add(startLatLng, destLatLng)
-                            .width(10)
-                            .color(android.graphics.Color.BLUE)
-                            .geodesic(true));
-                }
+                        mMap.clear(); // 기존 마커 및 경로 제거
+                        mMap.addMarker(new MarkerOptions().position(destLatLng).title("목적지: " + destinationName));
 
-                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(destLatLng, 15f));
-            } else {
-                Toast.makeText(this, "장소를 찾을 수 없습니다.", Toast.LENGTH_SHORT).show();
+                        if (lastKnownLocation != null) {
+                            LatLng startLatLng = new LatLng(lastKnownLocation.getLatitude(), lastKnownLocation.getLongitude());
+                            mMap.addMarker(new MarkerOptions().position(startLatLng).title("내 위치"));
+
+                            // 경로 표시 (여기서는 직선으로 표시, 실제 경로는 Directions API 필요)
+                            mMap.addPolyline(new PolylineOptions()
+                                    .add(startLatLng, destLatLng)
+                                    .width(10)
+                                    .color(android.graphics.Color.BLUE)
+                                    .geodesic(true));
+                        }
+
+                        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(destLatLng, 15f));
+                    } else {
+                        Toast.makeText(NavigationActivity.this, "장소를 찾을 수 없습니다.", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } catch (IOException e) {
+                e.printStackTrace();
+                runOnUiThread(() -> Toast.makeText(NavigationActivity.this, "네트워크 오류가 발생했습니다.", Toast.LENGTH_SHORT).show());
             }
-        } catch (IOException e) {
-            e.printStackTrace();
-            Toast.makeText(this, "네트워크 오류가 발생했습니다.", Toast.LENGTH_SHORT).show();
-        }
+        }).start();
     }
 
     @Override

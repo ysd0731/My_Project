@@ -30,7 +30,7 @@
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="YOUR_GOOGLE_MAPS_API_KEY" />
+            android:value="AIzaSyB3nujUdPwWWJje3xj_HA2a2uo07VtS6HQ" />
     </application>
 
 </manifest>
